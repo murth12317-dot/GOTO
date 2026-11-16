@@ -7,6 +7,8 @@ function createGame(hooks){
   const NAMES = hooks.names;
   // ルールの選択：shuba（シュバリーあり）、wareme（割れ目あり）
   const RULES = Object.assign({ hana:4, shuba:false, wareme:false }, hooks.rules||{});
+  // 華：4＝普通、8＝華8（各2枚）、7＝セブンスター、78＝華8セブンスター（華牌8枚＋華の7・虹の7。同じ華の効果は2枚分まで）
+  const SEVEN = RULES.hana===7||RULES.hana===78, HANA8 = RULES.hana===8||RULES.hana===78;
   const isCPU = s => hooks.isCPU(s);
   const SE = hooks.SE;
   const render = () => hooks.update && hooks.update();
@@ -40,10 +42,10 @@ function buildTiles(){
   for(const k of ALLK){
     if(k===13||k===22){ add(k,{red:true}); add(k,{gold:true}); add(k); add(k); }
     else if(k===31){ add(k,{pocchi:true}); add(k); add(k); add(k); }
-    else if(RULES.hana===7&&(k===15||k===24)){ add(k); add(k); add(k); add(k,{rainbow:true}); add(k,{fk:k===15?34:35}); add(k,{fk:k===15?37:36}); } // セブンスター：7p・7sは黒3・虹1・華2（7p＝春・冬、7s＝夏・秋）
+    else if(SEVEN&&(k===15||k===24)){ add(k); add(k); add(k); add(k,{rainbow:true}); add(k,{fk:k===15?34:35}); add(k,{fk:k===15?37:36}); } // セブンスター：7p・7sは黒3・虹1・華2（7p＝春・冬、7s＝夏・秋）
     else for(let j=0;j<4;j++) add(k);
   }
-  for(let n=0;n<(RULES.hana===8?2:1);n++) for(let f=34;f<=37;f++) add(f);
+  for(let n=0;n<(HANA8?2:1);n++) for(let f=34;f<=37;f++) add(f);
   return a;
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -106,7 +108,7 @@ function evaluate(seat, conc, winK, ctx, shapeOnly){
   const P=H.p[seat], called=P.melds, closed=called.every(m=>m.t==="ankan");
   const c=counts(conc); const rw=roundWind(), sw=seatWind(seat);
   // セブンスター：7p・7sは6枚あるが、1人が使えるのは鳴きも含めて4枚まで（45677777 のような和了はできない）
-  if(RULES.hana===7) for(const k of [15,24]){ if(c[k]+called.reduce((n,m)=>n+m.tiles.filter(t=>t.k===k).length,0)>4) return shapeOnly?false:null; }
+  if(SEVEN) for(const k of [15,24]){ if(c[k]+called.reduce((n,m)=>n+m.tiles.filter(t=>t.k===k).length,0)>4) return shapeOnly?false:null; }
   const sit={yaku:[],ym:[]};
   if(ctx.tenhou) sit.ym.push(["天和",1]);
   if(ctx.chihou) sit.ym.push(["地和",1]);
@@ -230,7 +232,7 @@ function newGame(){
 function log(s){ G.log.unshift(s); if(G.log.length>60) G.log.pop(); }
 var startHand=function(){
   const all=shuffle(buildTiles());
-  const dead={kan:all.splice(-4),kita:all.splice(-4),hana:all.splice(-(RULES.hana===4?4:8)),dora:all.splice(-2),ura:all.splice(-2)};
+  const dead={kan:all.splice(-4),kita:all.splice(-4),hana:all.splice(-(RULES.hana===4?4:RULES.hana===78?12:8)),dora:all.splice(-2),ura:all.splice(-2)};
   H={id:++handSeq,live:all,dead,p:[0,1,2].map(()=>({hand:[],melds:[],river:[],kita:[],hana:[],riichi:false,shuba:false,dbl:false,ippatsu:false,tempF:false,riichiF:false,calledFrom:false})),
      turn:G.dealer,noCalls:true,noNaki:[false,false,false],kanDora:[],kanUra:[],state:"idle",drawn:null,tobiPaid:[0,0,0],sel:null,prompt:null};
   H.startScores=G.scores.slice(); H.startChips=G.chips.slice(); H.label=roundLabel();
@@ -296,8 +298,10 @@ function finishNuki(s,t){
   const fk=fkOf(t), nm=HON[fk-27]+(t.fk?"の7":"");
   log(`${NAMES[s]}：${nm}を抜いた`);
   const KN=["","一","二","三","四","五","六","七","八"];
-  const hasSpring=P.hana.some(x=>fkOf(x)===34), secondSpring=fk===34&&P.hana.filter(x=>fkOf(x)===34).length>=2;
-  if(secondSpring) SE.say("春、二枚目です",s);
+  const nSpring=P.hana.filter(x=>fkOf(x)===34).length;
+  const hasSpring=P.hana.some(x=>fkOf(x)===34), secondSpring=fk===34&&nSpring>=2; // 3枚目の春は、効果は2枚分までなので、ほかの華と同じ「追加一枚」
+  if(secondSpring&&nSpring>=3) SE.say("春で、追加一枚です",s);
+  else if(secondSpring) SE.say("春、二枚目です",s);
   else if(fk===34){ const n=P.hana.length; SE.say(n===1?"春の、一枚です":`春で、${KN[n]}枚です`,s); }
   else SE.say(hasSpring?`${HON[fk-27]}で、追加一枚です`:HON[fk-27],s);
   // 春を持っていれば、華牌を抜くたびに1枚（2枚目の春も、1枚目の春の効果で1枚。2枚目の春そのものの効果は和了時）
@@ -665,7 +669,7 @@ function payPts(from,to,n,why,noTobi,hb=0){
 function finalPoints(s, w){
   const r=w.res; const di=doraInfo(s,w.conc); const fl=flowersFor(s,w.conc);
   let base, han=r.han+di.total, label;
-  const summer=fl.all.filter(k=>k===35).length; // 夏1枚につきワンランクアップ
+  const summer=Math.min(2,fl.all.filter(k=>k===35).length); // 夏1枚につきワンランクアップ（3枚あっても2つまで）
   let kazoe=false;
   if(r.ymN>0){
     base=8000*r.ymN; label=r.ymN>1?`${r.ymN}倍役満`:"役満"; han=null;
@@ -742,7 +746,7 @@ function winChips(s,w,fp,tsumo,d,dry){
   const tiles=w.conc.concat(...P.melds.map(m=>m.tiles));
   if(closed && tiles.some(t=>t.red&&t.k===13)&&tiles.some(t=>t.gold&&t.k===13)&&tiles.some(t=>t.red&&t.k===22)&&tiles.some(t=>t.gold&&t.k===22)) dice("赤金4枚");
   if(P.kita.length===4) dice("北4枚");
-  if(RULES.hana===7 && tiles.filter(t=>t.fk||t.rainbow).length>=4) dice("セブンスター"); // 華の7・虹の7（6枚）のうち4枚以上を手牌で使って和了
+  if(SEVEN && tiles.filter(t=>t.fk||t.rainbow).length>=4) dice("セブンスター"); // 華の7・虹の7（6枚）のうち4枚以上を手牌で使って和了
   const mine=P.hana.map(fkOf).concat(tiles.filter(t=>t.fk).map(t=>t.fk)); // 抜いた華＋和了形（手牌・鳴き）で使った華の7（相手が抜いた華の7をロンしたら、その牌も和了形に入る）
   const sets=Math.min(...[34,35,36,37].map(k=>mine.filter(f=>f===k).length));
   for(let i=0;i<sets;i++) dice(RULES.hana===4?"華牌4枚":"春夏秋冬");

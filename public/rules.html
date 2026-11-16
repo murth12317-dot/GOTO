@@ -42,7 +42,7 @@ a{color:var(--gold)}
 <p class="sub">このゲームのルールと遊び方です。上のボタンで読みたい所へ飛べます。</p>
 
 <nav class="toc">
-  <a href="#start">はじめかた</a><a href="#tiles">牌</a><a href="#flow">対局の流れ</a><a href="#ops">操作</a><a href="#score">点数</a><a href="#yaku">役</a><a href="#chips">祝儀</a><a href="#hana">華牌</a><a href="#rules">ルールの選択</a><a href="#seven">セブンスター</a><a href="#hana8">華8</a><a href="#shuba">シュバ</a><a href="#wareme">割れ目</a><a href="#end">終局・成績</a>
+  <a href="#start">はじめかた</a><a href="#tiles">牌</a><a href="#flow">対局の流れ</a><a href="#ops">操作</a><a href="#score">点数</a><a href="#yaku">役</a><a href="#chips">祝儀</a><a href="#hana">華牌</a><a href="#rules">ルールの選択</a><a href="#seven">セブンスター</a><a href="#hana8">華8</a><a href="#h8seven">華8＋セブン</a><a href="#shuba">シュバ</a><a href="#wareme">割れ目</a><a href="#end">終局・成績</a>
 </nav>
 
 <section id="start">
@@ -173,7 +173,7 @@ a{color:var(--gold)}
 <h2>ルームで選べるルール</h2>
 <table>
 <tr><th>項目</th><th>選択</th></tr>
-<tr><td>華</td><td>4枚（普通）／8枚（<a href="#hana8">華8</a>）／<a href="#seven">セブンスター</a></td></tr>
+<tr><td>華</td><td>4枚（普通）／8枚（<a href="#hana8">華8</a>）／<a href="#seven">セブンスター</a>／<a href="#h8seven">華8＋セブン</a></td></tr>
 <tr><td>シュバ</td><td>なし／あり（→<a href="#shuba">シュバ</a>）</td></tr>
 <tr><td>割れ目</td><td>なし／あり（→<a href="#wareme">割れ目</a>）</td></tr>
 <tr><td>倍率</td><td>祝儀×倍率を成績表に記録（はじめは100）</td></tr>
@@ -208,6 +208,16 @@ a{color:var(--gold)}
 </ul>
 </section>
 
+<section id="h8seven">
+<h2>華8＋セブン（華8セブンスター）</h2>
+<ul>
+<li>華8とセブンスターを合わせたルール：華牌が春夏秋冬<b>2枚ずつ</b>（8枚）＋7筒・7索は<b>6枚ずつ</b>（普通の7が3枚・虹の7が1枚・華の7が2枚）</li>
+<li>華牌と華の7を合わせると、同じ季節が最大3枚になります。<b>同じ華の効果は2枚分まで</b>（春春春は春春の効果、夏3枚でもランクアップは2つ、秋3枚でも秋秋、冬3枚でもチューリップ）</li>
+<li>3枚目も<b>華牌の枚数としては数えます</b>（秋秋のドラ、春の祝儀、アリス・チューリップで華牌をめくったときの枚数）</li>
+<li>春夏秋冬が1そろいごとにサイコロ（最大<b>3回</b>）</li>
+<li>そのほか（華の7は長押しで抜く、同じ7は4枚までしか和了に使えない、華の7・虹の7を4枚以上使った和了でサイコロ、虹の7は祝儀3枚）はセブンスターと同じ</li>
+</ul>
+</section>
 <section id="shuba">
 <h2>シュバ（シュバリー＝祝儀倍リーチ）</h2>
 <ul>

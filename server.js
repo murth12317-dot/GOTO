@@ -444,7 +444,7 @@ io.on("connection", socket => {
     if (!room || room.phase !== "lobby" || !v) return;
     if (room.seats[seatNow()].token !== room.hostToken) return err("ルールを変えられるのはルームを作った人です");
     const cur = room.rules || { hana: 4, shuba: false, wareme: false };
-    room.rules = { hana: [4, 7, 8].includes(v.hana) ? v.hana : 4, shuba: !!v.shuba, wareme: !!v.wareme };
+    room.rules = { hana: [4, 7, 8, 78].includes(v.hana) ? v.hana : 4, shuba: !!v.shuba, wareme: !!v.wareme };
     broadcastLobby(room);
   });
 
