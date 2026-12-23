@@ -79,7 +79,7 @@ function sendToSheet(room, order) {
 }
 // 成績ページ用に、半荘の生の結果を保存する（records.js → GitHub の data ブランチ）
 // 場代：1半荘ごとにトップから祝儀 FEE_CHIPS 枚（×倍率）を引き、FEE_TO の人に足す。記録した時点の値で残す
-const FEE_CHIPS = +(process.env.FEE_CHIPS ?? 1), FEE_TO = process.env.FEE_TO || "あつや";
+const FEE_CHIPS = +(process.env.FEE_CHIPS ?? 0), FEE_TO = process.env.FEE_TO || "あつや"; // 場代はなし（0）。使うときは Render の環境変数 FEE_CHIPS で枚数を入れる
 function saveRecord(room, order) {
   if (room.savedGid === room.gameId) return;
   room.savedGid = room.gameId;

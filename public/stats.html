@@ -62,7 +62,8 @@ function weekOf(iso) {
 }
 const round = v => Math.round(v * 1000) / 1000;
 // 場代：記録に fee（祝儀の枚数）があれば、トップから fee×倍率 を引く（受け取る人 feeTo には通算で足す）
-const feeOf = g => round((g.fee || 0) * (g.rate || 1));
+const FEE_ON = false; // 場代はなし：昔の記録に fee があっても引かない（使うときは true）
+const feeOf = g => FEE_ON ? round((g.fee || 0) * (g.rate || 1)) : 0;
 const amountOf = (g, p) => round(p.chips * (g.rate || 1) - (p.rank === 1 ? feeOf(g) : 0));
 const cls = v => v > 0 ? "pos" : v < 0 ? "neg" : "zero";
 const sg = v => v > 0 ? "+" + v.toLocaleString() : v < 0 ? "-" + (-v).toLocaleString() : "±0";
@@ -76,7 +77,7 @@ function totals(games, withFee) {
     const t = by[p.name] = by[p.name] || { name: p.name, games: 0, ranks: [0, 0, 0], chips: 0, amount: 0 };
     t.games++; t.ranks[p.rank - 1]++; t.chips += p.chips; t.amount = round(t.amount + amountOf(g, p));
   }
-  if (withFee) for (const g of games) if (g.fee && g.feeTo) {
+  if (withFee && FEE_ON) for (const g of games) if (g.fee && g.feeTo) {
     const t = by[g.feeTo] = by[g.feeTo] || { name: g.feeTo, games: 0, ranks: [0, 0, 0], chips: 0, amount: 0 };
     t.amount = round(t.amount + feeOf(g));
   }
@@ -130,7 +131,7 @@ function download() {
   if (!WEEKS.length) return alert("まだ記録がありません");
   const wb = XLSX.utils.book_new();
   for (const w of WEEKS) {
-    const rows = [["日時", "ルーム", "名前", "着順", "祝儀", "倍率", "祝儀×倍率（場代引き後）", "", "名前", "半荘", "1着", "2着", "3着", "祝儀計", "集計（場代込み）"]];
+    const rows = [["日時", "ルーム", "名前", "着順", "祝儀", "倍率", "祝儀×倍率", "", "名前", "半荘", "1着", "2着", "3着", "祝儀計", "集計"]];
     const recs = [];
     for (const g of w.games.slice().sort((a, b) => a.at.localeCompare(b.at)))
       for (const p of g.players.slice().sort((a, b) => a.rank - b.rank)) recs.push([fmtAt(g.at), g.room, p.name, p.rank, p.chips, g.rate || 1, amountOf(g, p)]);

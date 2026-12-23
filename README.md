@@ -145,7 +145,7 @@
 2. できたトークン（`github_pat_…`）を Render の環境変数 `GITHUB_TOKEN` に入れて保存
 3. 別のリポジトリに保存するときは `GITHUB_REPO`（例：`owner/repo`）も入れる
 
-- 場代：1半荘ごとにトップから祝儀1枚×倍率を引き、「あつや」に足します（成績表の通算の集計に含まれます）。枚数と受け取る人は Render の環境変数 `FEE_CHIPS`・`FEE_TO` で変えられます。記録した時点の値で残るので、変えても過去の記録には影響しません
+- 場代：なし（成績表でも引きません）。使うときは Render の環境変数 FEE_CHIPS に枚数、FEE_TO に受け取る人を入れ、public/stats.html の FEE_ON を true にします
 - 記録の修正は `data` ブランチの `records/YYYY-MM.json` を直接直せば、1分以内に成績表に反映されます
 - `data` ブランチへの書き込みでは Render は再デプロイされません
 - トークンの期限が切れると保存が止まります（Render のログに `records failed` と出ます）。作り直して入れ替えてください
