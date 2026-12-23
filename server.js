@@ -149,7 +149,7 @@ function viewFor(room, seat) {
   if (H.state === "play" && H.turn === seat) {
     const tw = g.tryTsumo(seat);
     acts = { tsumo: !!tw, pocchi: !!(tw && tw.pocchi), riichi: g.riichiOptions(seat), openRiichi: g.riichiOptions(seat, true), kan: g.kanOptions(seat), shuba: g.canShuba(seat), stars: g.starOptions(seat),
-      kita: me.hand.some(t => t.k === 30) && H.afterCall !== seat, hana: me.hand.some(t => t.k >= 34) && H.afterCall !== seat };
+      kita: me.hand.some(t => t.k === 30) && H.afterCall !== seat, man3: !!(g.rules && g.rules.hana === 50) && me.hand.some(t => t.k === 2) && H.afterCall !== seat, hana: me.hand.some(t => t.k >= 34) && H.afterCall !== seat };
   }
   let prompt = null, othersDeciding = false;
   if (H.state === "prompt" && H.prompt) {
@@ -176,7 +176,7 @@ function viewFor(room, seat) {
 function tenpaiFor(g, seat) {
   const H = g.H, P = H.p[seat], out = { cand: {}, cur: null };
   if (P.hand.some(t => t.k >= 34)) return out;
-  const riverK = P.river.map(r => r.t.k).concat(P.hana.filter(t => t.fk).map(t => t.k), P.kita.length ? [30] : []); // 抜いた華の7・北もフリテンの判定に入れる
+  const riverK = P.river.map(r => r.t.k).concat(P.hana.filter(t => t.fk).map(t => t.k), P.kita.some(t => t.k === 30) ? [30] : []); // 抜いた華の7・北もフリテンの判定に入れる
   if (H.state === "play" && H.turn === seat) {
     const ok = g.discardable(seat), done = {};
     for (const t of P.hand) {
@@ -356,6 +356,7 @@ function kickAway(room, seat) {
     const P = H.p[seat];
     while (P.hand.some(t => t.k >= 34)) { if (!g.nukiHana(seat)) break; } // ポンの直後は抜けない
     while (P.hand.some(t => t.k === 30)) { if (!g.nukiKita(seat)) break; } // ポンのあとは抜けない
+    if (g.rules && g.rules.hana === 50) while (P.hand.some(t => t.k === 2)) { if (!g.nukiKita(seat, 2)) break; } // ボナンザの3萬も抜き牌
     if (H.pchoice && H.pchoice.s === seat) return g.choosePocchi(seat, H.pchoice.timeout, true);
     if (g.doTsumo(seat)) return;
     const ok = g.discardable(seat);
@@ -478,6 +479,7 @@ io.on("connection", socket => {
         case "tsumo": { if (H.state !== "play" || H.turn !== s) return; g.doTsumo(s); break; }
         case "pchoice": { if (!H.pchoice || H.pchoice.s !== s) return; g.choosePocchi(s, +a.i); break; }
         case "kita": { if (H.state !== "play" || H.turn !== s) return; g.nukiKita(s); g.autoTsumo(s); schedulePush(room); setTimeout(() => { if (!g.autoTsumo(s) && H.p[s].riichi) g.riichiAuto(s); }, 380); break; }
+        case "man3": { if (H.state !== "play" || H.turn !== s) return; if (!(g.rules && g.rules.hana === 50)) return; g.nukiKita(s, 2); g.autoTsumo(s); schedulePush(room); setTimeout(() => { if (!g.autoTsumo(s) && H.p[s].riichi) g.riichiAuto(s); }, 380); break; }
         case "hana": { if (H.state !== "play" || H.turn !== s) return; g.nukiHana(s); g.autoTsumo(s); schedulePush(room); setTimeout(() => { if (!g.autoTsumo(s) && H.p[s].riichi) g.riichiAuto(s); }, 380); break; }
         case "star": { if (H.state !== "play" || H.turn !== s) return; if (!g.nukiHana(s, a.id)) return; g.autoTsumo(s); schedulePush(room); setTimeout(() => { if (!g.autoTsumo(s) && H.p[s].riichi) g.riichiAuto(s); }, 380); break; }
         case "wincancel": { if (g.cancelWin(s)) schedulePush(room); break; }

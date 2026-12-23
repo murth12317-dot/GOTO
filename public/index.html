@@ -928,7 +928,7 @@ function seenCount(k){
   for(const P of H.p){
     for(const r of P.river) if(r.t.k===k) n++;
     for(const m of P.melds) for(const t of m.tiles) if(t.k===k) n++;
-    if(k===30) n+=P.kita.length;
+    for(const t of P.kita||[]) if(t.k===k) n++; // 抜いた北（ボナンザは3萬も）
     for(const t of P.hana||[]) if(t.k===k) n++; // 抜いた華の7
     if(P!==H.p[0] && P.open) for(const t of P.hand) if(t.k===k) n++;
   }
@@ -937,6 +937,8 @@ function seenCount(k){
   return n;
 }
 // その牌が全部で何枚あるか（セブンスターの7p・7sは6枚）
+const isBon=()=>H&&H.rules&&H.rules.hana===50; // スーパーボナンザ（3萬は抜き牌）
+const isNukiT=t=>t.k===30||(t.k===2&&isBon());
 const isSeven=()=>H&&H.rules&&(H.rules.hana===7||H.rules.hana===78);
 const totalOf=k=>isSeven()&&(k===15||k===24)?6:4;
 function waitBarHTML(info){
@@ -1014,7 +1016,7 @@ function render(){
     if(t.fk) cls+=" fk7";
     if(rOpts && !rOpts.includes(t.id)) cls+=" dim";
     if(play && P.riichi && t!==drawn) cls+=" dim";
-    if(play && (t.k===30||t.k>=34) && !cls.includes("dim")) cls+=" dim";
+    if(play && (isNukiT(t)||t.k>=34) && !cls.includes("dim")) cls+=" dim";
     return tileHTML(t,cls).replace('<span class="t','<span tabindex="0" role="button" class="t');
   }).join("");
   let acts="", hint="";
@@ -1024,6 +1026,7 @@ function render(){
     const hasHana=P.hand.some(x=>x.k>=34) && !(V&&V.afterCall); // ポンの直後は抜かずに切る（次の自分の番に抜く）
     if(hasHana) acts+=`<button data-a="hana" class="b-kita">華</button>`;
     if(P.hand.some(x=>x.k===30) && !(V&&V.afterCall)) acts+=`<button data-a="kita" class="b-kita">北</button>`; // ポンのあとは抜けない
+    if(isBon() && P.hand.some(x=>x.k===2) && !(V&&V.afterCall)) acts+=`<button data-a="man3" class="b-kita">3萬</button>`; // ボナンザ：3萬は抜き牌
     if(!hasHana && P.riichi && V&&V.acts&&V.acts.stars) for(const id of V.acts.stars){ const t=P.hand.find(x=>x.id===id); if(t) acts+=`<button data-a="star" data-id="${id}" class="b-kita">${HON[t.fk-27]}の7を抜く</button>`; }
     for(const o of kanOptions(0)) acts+=`<button data-a="kan2" data-k="${o.k}" data-t="${o.type}" class="b-pon">カン ${kName(o.k)}</button>`;
     if(H.sel){ const nm=H.shubaSel?(H.sel==="open"?"シュバオープン":"シュバリー"):H.sel==="open"?"オープンリーチ":"リーチ"; acts+=`<button data-a="cancel" class="b-skip">キャンセル</button>`;
@@ -1081,6 +1084,7 @@ document.addEventListener("click",e=>{
     if(a==="tsumo"){ act({t:"tsumo"}); return; }
     if(a==="hana"){ act({t:"hana"}); return; }
     if(a==="kita"){ act({t:"kita"}); return; }
+    if(a==="man3"){ act({t:"man3"}); return; }
     if(a==="star"){ act({t:"star",id:+b.dataset.id}); return; }
     if(a==="riichi"){ H.sel="riichi"; H.shubaSel=false; render(); return; }
     if(a==="shubatog"){ H.shubaSel=!H.shubaSel; render(); return; }
@@ -1150,13 +1154,13 @@ function tapTile(id){
   // 自分の番以外：先に選んでおく（同じ牌をもう一度で取り消し）
   if(!(H.state==="play"&&H.turn===0)){
     if(P.riichi) return;
-    const tt=P.hand.find(x=>x.id===id); if(!tt||tt.k===30||tt.k>=34) return;
+    const tt=P.hand.find(x=>x.id===id); if(!tt||isNukiT(tt)||tt.k>=34) return;
     if(!discardable(0).includes(id)) return;
     H.pick=H.pick===id?null:id; pickTaps=1; render(); return;
   }
   if(P.riichi) return;
   if(P.hand.some(x=>x.k>=34) && !(V&&V.afterCall)) return;
-  const tt=P.hand.find(x=>x.id===id); if(tt&&tt.k===30) return;
+  const tt=P.hand.find(x=>x.id===id); if(tt&&isNukiT(tt)) return;
   if(!discardable(0).includes(id)) return;
   if(H.sel && !riichiOptions(0,H.sel==="open").includes(id)) return;
   // 選んでいない牌は選ぶだけ。選んである牌（先に選んでおいた牌も含む）をタップで切る
@@ -1195,7 +1199,7 @@ function winHandHTML(w,P,tsumo,extra){
   for(let i=conc.length-1;i>=0;i--) if(conc[i].k===w.winK){ wi=i; break; }
   const wt=wi>=0?conc.splice(wi,1)[0]:null;
   const melds=P.melds.map(m=>`<span style="display:flex;align-items:flex-end;margin-left:6px">${meldHTML(m,P===H.p[0]?0:H.p.indexOf(P))}</span>`).join("");
-  const nuki=(P.kita.length||P.hana.length||extra)?`<div class="nukirow">${P.kita.length?`<span class="ng"><b>抜き北</b>${P.kita.map(t=>tileHTML(t,"rv")).join("")}</span>`:""}${P.hana.length?`<span class="ng"><b>抜き華</b>${P.hana.map(t=>tileHTML(t,"rv")).join("")}</span>`:""}${extra||""}</div>`:"";
+  const nuki=(P.kita.length||P.hana.length||extra)?`<div class="nukirow">${P.kita.length?`<span class="ng"><b>${P.kita.every(t=>t.k===30)?"抜き北":"抜き牌"}</b>${P.kita.map(t=>tileHTML(t,"rv")).join("")}</span>`:""}${P.hana.length?`<span class="ng"><b>抜き華</b>${P.hana.map(t=>tileHTML(t,"rv")).join("")}</span>`:""}${extra||""}</div>`:"";
   // 白ポッチ和了はツモ牌を白ポッチで表示し、何の牌として使ったかを添える
   const wtHTML=!wt?"":w.pocchi
     ?`<span class="wt">${tileHTML({k:31,pocchi:true,id:wt.id},"rv")}<small>白ポッチ（${kShort(w.winK)}）</small></span>`
@@ -1461,7 +1465,7 @@ function showResult(page=0){
       const dor=H.dead.dora.concat(H.kanDora).map(t=>tileHTML(t,"rv")).join("");
       let ura="";
       const allT=x.w.conc.concat(...P.melds.map(m=>m.tiles));
-      const uraHit=t=>{ if(t.k>=34) return false; const k=nextKind(t.k); return allT.some(y=>y.k===k)||(k===30&&P.kita.length>0&&P.kita.length<4); };
+      const uraHit=t=>{ if(t.k>=34) return false; const k=nextKind(t.k); return allT.some(y=>y.k===k)||(k===30&&P.kita.filter(t=>t.k===30).length>0&&P.kita.filter(t=>t.k===30).length<4)||(k===2&&P.kita.some(t=>t.k===2)); };
       if(P.riichi){ ura=H.dead.ura.concat(H.kanUra).map(t=>{ const dd=step(.6); const hit=t.k<34&&uraHit(t); later(()=>SE.draw(),dd+.3);
           if(hit){ const k=nextKind(t.k); later(()=>sparkle(k),dd+.55); d+=.75; } return flipHTML(t,dd,false); }).join(""); d+=.2; }
       let aliceRow="";
