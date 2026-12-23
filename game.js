@@ -776,6 +776,7 @@ function winChips(s,w,fp,tsumo,d,dry){
   else if(fp.base===6000){ pay(3,"三倍満",true); }
   const tiles=w.conc.concat(...P.melds.map(m=>m.tiles));
   if(closed && tiles.some(t=>t.red&&t.k===13)&&tiles.some(t=>t.gold&&t.k===13)&&tiles.some(t=>t.red&&t.k===22)&&tiles.some(t=>t.gold&&t.k===22)) dice("赤金4枚");
+  if(BON && closed && tiles.some(t=>t.sapphire)&&tiles.some(t=>t.bona&&t.k===13)&&tiles.some(t=>t.gold&&t.k===22)&&tiles.some(t=>t.bona&&t.k===22)) dice("面前オールスター"); // ボナンザ：サファ5p・ボナ5p・金5s・ボナ5sを4枚とも使った門前の和了
   if(P.kita.filter(t=>t.k===30).length===4) dice("北4枚");
   if(SEVEN && tiles.filter(t=>t.fk||t.rainbow).length>=4) dice("セブンスター"); // 華の7・虹の7（6枚）のうち4枚以上を手牌で使って和了
   const mine=P.hana.map(fkOf).concat(tiles.filter(t=>t.fk).map(t=>t.fk)); // 抜いた華＋和了形（手牌・鳴き）で使った華の7（相手が抜いた華の7をロンしたら、その牌も和了形に入る）
