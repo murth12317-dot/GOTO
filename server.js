@@ -52,10 +52,10 @@ const rotArr = (arr, me) => [0, 1, 2].map(i => arr[(i + me) % 3]);
 const SHEET_URL = (process.env.SHEET_URL || "").trim(), SHEET_SECRET = (process.env.SHEET_SECRET || "").trim();
 // テスト用：true の間は、最初からCPUが入っている半荘も記録する（確認が終わったら false に戻す）
 const RECORD_CPU_GAMES = true;
-// 友達専用モード（FRIENDS_ONLY=1 の Render サービス）：CPUを入れず3人そろったときだけ開始。成績はこちらだけ記録する
-// それ以外（CPU対戦のテスト用）は記録しない。テスト用でも記録したいときは RECORD_ALL=1
+// 友達専用モード（FRIENDS_ONLY=1 の Render サービス）：CPUを入れず3人そろったときだけ開始
+// 成績は本番・テスト版とも記録する。保存先は別（本番は data-friends、テスト版は data。records.js）。止めたいときは RECORD_OFF=1
 const FRIENDS_ONLY = process.env.FRIENDS_ONLY === "1";
-const RECORD_ON = FRIENDS_ONLY || process.env.RECORD_ALL === "1";
+const RECORD_ON = process.env.RECORD_OFF !== "1";
 async function callSheet(body) {
   for (let i = 0; i < 3; i++) {
     try {

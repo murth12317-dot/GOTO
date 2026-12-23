@@ -108,7 +108,7 @@
 ### 2つの Render サービス（同じリポジトリ）
 | 呼び方 | URL | ブランチ | 環境変数 | 中身 |
 |---|---|---|---|---|
-| テスト版 | https://goto-v7z3.onrender.com | `test` | （`FRIENDS_ONLY` なし） | CPU 対戦あり。成績は記録しない。チャット（コメント）機能あり |
+| テスト版 | https://goto-v7z3.onrender.com | `test` | （`FRIENDS_ONLY` なし） | CPU 対戦あり。成績は記録する（`data` ブランチ。本番の `data-friends` とは別）。チャット（コメント）機能あり |
 | 本番 | https://friends-only-goto.onrender.com | `main` | `FRIENDS_ONLY=1`、`GITHUB_TOKEN`、`NODE_VERSION=20` | 友達3人専用（CPU なし・3人そろって開始）。成績を記録 |
 
 - 成績の保存先：本番は `data-friends` ブランチ、テスト版は `data` ブランチ（昔の記録）。`DATA_BRANCH` で上書きできる
