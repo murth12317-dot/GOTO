@@ -115,6 +115,9 @@ html,body{overflow:hidden}
   box-shadow:inset 0 0 0 calc(var(--w) * .035) rgba(196,150,52,.85), 0 calc(var(--w) * .09) 0 var(--edge), 0 calc(var(--w) * .09 + 1px) 0 var(--edge2), 0 calc(var(--w) * .12) calc(var(--w) * .18) rgba(0,0,0,.45)}
 .t.rv.gold{box-shadow:inset 0 0 0 calc(var(--w) * .04) rgba(196,150,52,.85), 0 calc(var(--w) * .07) 0 var(--edge), 0 calc(var(--w) * .1) calc(var(--w) * .12) rgba(0,0,0,.35)}
 .t.red{background:linear-gradient(180deg,#fff1ec 0%,#fbe0d8 100%)}
+.t.sapph{background:linear-gradient(180deg,#eef5ff 0%,#dde9fb 70%,#c6d8f4 100%); /* サファ5p：牌全体を少し青め（金5sと同じように、ふちも色付き） */
+  box-shadow:inset 0 0 0 calc(var(--w) * .035) rgba(47,111,224,.75), 0 calc(var(--w) * .09) 0 var(--edge), 0 calc(var(--w) * .09 + 1px) 0 var(--edge2), 0 calc(var(--w) * .12) calc(var(--w) * .18) rgba(0,0,0,.45)}
+.t.rv.sapph{box-shadow:inset 0 0 0 calc(var(--w) * .04) rgba(47,111,224,.75), 0 calc(var(--w) * .07) 0 var(--edge), 0 calc(var(--w) * .1) calc(var(--w) * .12) rgba(0,0,0,.35)}
 
 /* ===== 手牌・操作 ===== */
 .acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:50px;align-items:center}
@@ -841,7 +844,7 @@ function faceSVG(t){
 }
 function tileHTML(t, cls=""){
   if(!t) return "";
-  return `<span class="t ${cls}${t.red?" red":""}${t.gold?" gold":""}" data-id="${t.id}" data-k="${t.k}"${t.fk?` data-fk="${t.fk}"`:""} title="${tName(t)}${t.fk?"（"+HON[t.fk-27]+"の効果）":""}">${faceSVG(t)}</span>`;
+  return `<span class="t ${cls}${t.red?" red":""}${t.gold?" gold":""}${t.sapphire?" sapph":""}" data-id="${t.id}" data-k="${t.k}"${t.fk?` data-fk="${t.fk}"`:""} title="${tName(t)}${t.fk?"（"+HON[t.fk-27]+"の効果）":""}">${faceSVG(t)}</span>`;
 }
 function buildTiles(){
   let id=0; const a=[]; const add=(k,o={})=>a.push(Object.assign({id:id++,k},o));
