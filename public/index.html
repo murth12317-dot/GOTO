@@ -712,6 +712,7 @@ html,body,.hand,.hand .t,button{touch-action:manipulation}
 <linearGradient id="sG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0d5530"/><stop offset=".45" stop-color="#3cb46a"/><stop offset=".6" stop-color="#2a9a55"/><stop offset="1" stop-color="#0d5530"/></linearGradient>
 <linearGradient id="sR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8a1a12"/><stop offset=".45" stop-color="#ee6a54"/><stop offset=".6" stop-color="#d4412e"/><stop offset="1" stop-color="#8a1a12"/></linearGradient>
 <linearGradient id="sO" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6e4a0c"/><stop offset=".42" stop-color="#f3d27a"/><stop offset=".62" stop-color="#c99a3a"/><stop offset="1" stop-color="#6e4a0c"/></linearGradient>
+<radialGradient id="pS" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".5" stop-color="#2f6fe0"/><stop offset="1" stop-color="#0b2f86"/></radialGradient>
 <radialGradient id="pO" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#f6d77e"/><stop offset=".5" stop-color="#c99a3a"/><stop offset="1" stop-color="#7a5210"/></radialGradient>
 <radialGradient id="gem" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#8fb3f2"/><stop offset=".55" stop-color="#3f74d6"/><stop offset="1" stop-color="#2d58b2"/></radialGradient>
 <radialGradient id="gemHalo"><stop offset="0" stop-color="#7fb0ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fb0ff" stop-opacity="0"/></radialGradient>
@@ -747,8 +748,8 @@ const FONT='font-family="Shippori Mincho B1, serif" font-weight="800" text-ancho
 // セブンスターの7の色：華の7（春ピンク・夏緑・秋オレンジ・冬青）、虹の7は1つずつ色を変える
 const FKC={34:"#e2589a",35:"#72c21b",36:"#ec7a12",37:"#16a3d9"}, RB=["#d8402c","#ec7a12","#e3b416","#1f9a50","#2f62c8","#7a4cc2","#c2456b"];
 const colOf=(over,c,i)=>over==="RAINBOW"?RB[i%RB.length]:(over||c);
-function pip(x,y,r,c,inner=IV){ const g=c==="GOLD"; const f=g?"url(#pO)":c, st=g?` stroke="#5a3d0c" stroke-width=".7"`:"";
-  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${st}/><circle cx="${x}" cy="${y}" r="${(r*.7).toFixed(2)}" fill="${g?"#fdf5dc":inner}"/><circle cx="${x}" cy="${y}" r="${(r*.45).toFixed(2)}" fill="${f}"/><circle cx="${x}" cy="${y}" r="${(r*.17).toFixed(2)}" fill="${g?"#fdf5dc":inner}"/>`; }
+function pip(x,y,r,c,inner=IV){ const sp=c==="SAPH", g=c==="GOLD"||sp; const f=sp?"url(#pS)":g?"url(#pO)":c, st=sp?` stroke="#0a2a70" stroke-width=".7"`:g?` stroke="#5a3d0c" stroke-width=".7"`:""; // 金5・サファ5（青の金属っぽい色）
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${st}/><circle cx="${x}" cy="${y}" r="${(r*.7).toFixed(2)}" fill="${sp?"#eef5ff":g?"#fdf5dc":inner}"/><circle cx="${x}" cy="${y}" r="${(r*.45).toFixed(2)}" fill="${f}"/><circle cx="${x}" cy="${y}" r="${(r*.17).toFixed(2)}" fill="${sp?"#eef5ff":g?"#fdf5dc":inner}"/>`; }
 function stick(x,y,hgt,c,rot=0){
   const gold=c==="GOLD", red=c===CR;
   const dk=gold?"url(#sO)":red?"#9b2a1f":(c&&c.startsWith("#")&&c!==CG)?c:"#1f6a3e", inner=gold?"#fdf5dc":IV;
@@ -783,50 +784,18 @@ const SOU={
 };
 const faceCache={};
 const BONA_DEFS=`<defs><linearGradient id="bonaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8402c"/><stop offset=".25" stop-color="#e3b416"/><stop offset=".5" stop-color="#1f9a50"/><stop offset=".75" stop-color="#2f62c8"/><stop offset="1" stop-color="#7a4cc2"/></linearGradient></defs>`;
-// 宝石の5筒（サファ5p・ボナ5p）：金ふちの宝石＋キラッ、ラメ（細かい光の粒）
-const GEMC={orange:["#ffd2a0","#f07a10","#6a2a00"],sap:["#7fb4ff","#0b48c4","#021a55"],ruby:["#ffb0a8","#d1202a","#5a0008"],topaz:["#fff0a0","#e3a90e","#6b4200"],emer:["#a6f0c0","#14a04c","#033d1a"],ame:["#d9b8ff","#7a3fc2","#2c0b5a"]};
-const LAME=[[-.45,-.1],[.3,.35],[-.1,.5],[.5,-.2],[-.35,.35],[.1,-.05],[.35,.6],[-.55,.15]];
-const GEM_DEFS=`<defs>`+Object.entries(GEMC).map(([n,[a,b,c]])=>`<radialGradient id="gm_${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join("")+`<linearGradient id="gm_band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8333a"/><stop offset=".2" stop-color="#f08a1c"/><stop offset=".4" stop-color="#f2cf1a"/><stop offset=".6" stop-color="#25a956"/><stop offset=".8" stop-color="#2f6fe0"/><stop offset="1" stop-color="#8a45d0"/></linearGradient><linearGradient id="gmRb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset=".2" stop-color="#ffb020"/><stop offset=".4" stop-color="#ffe040"/><stop offset=".6" stop-color="#40d070"/><stop offset=".8" stop-color="#4090ff"/><stop offset="1" stop-color="#b060ff"/></linearGradient><linearGradient id="gmAu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#e2b23a"/><stop offset="1" stop-color="#9a6a10"/></linearGradient></defs>`;
-const gemSpark=(x,y)=>`<path d="M${x} ${y} l1.1 2.6 2.6 1.1 -2.6 1.1 -1.1 2.6 -1.1 -2.6 -2.6 -1.1 2.6 -1.1z" fill="#fff"/>`;
-const lameDots=(pts)=>pts.map(([x,y],j)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${j%3?.45:.7}" fill="${j%2?"#fff":"#ffe9a0"}" opacity=".9"/>`).join("");
-// 宝石1つ（ふち・ラメ・ハイライト・キラッ）
-function gem(x,y,r,col,lame,rim){
-  return `<circle cx="${x}" cy="${y}" r="${r+2.4}" fill="url(#${rim||"gmAu"})"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gm_${col})"/>`
-   +(lame?lameDots(LAME.map(([dx,dy])=>[x+dx*r,y+dy*r])):"")
-   +`<ellipse cx="${x-r*.3}" cy="${y-r*.35}" rx="${r*.32}" ry="${r*.18}" fill="#fff" opacity=".85" transform="rotate(-30 ${x-r*.3} ${y-r*.35})"/>`+gemSpark(x+r*.35,y-r*.75);
-}
-function gemFive(cols,lame,rim){ return GEM_DEFS+PIN[5].map(([x,y,r0],i)=>gem(x,y,r0*.86,cols[i],lame,rim)).join(""); }
-// ボナ5s：しま模様の虹の棒（虹ふち・ラメ・キラッ）
-function bonaSou5(){
-  return GEM_DEFS+SOU[5].map(([x,y,h])=>{ const w=8.4, x0=x-w/2, y0=y-h/2;
-    return `<rect x="${x0-1.6}" y="${y0-1.6}" width="${w+3.2}" height="${h+3.2}" rx="4" fill="url(#gmRb)"/><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="url(#gm_band)"/>`
-     +`<rect x="${x0+1.3}" y="${y0+2}" width="1.6" height="${h-4}" rx=".8" fill="#fff" opacity=".6"/>`
-     +lameDots([[x+1.5,y0+5],[x-1,y0+9],[x+2,y0+14],[x-.5,y0+19],[x+1.8,y0+23],[x-1.2,y0+27]])+gemSpark(x+2,y0+1.5);
-  }).join("");
-}
-// ボナ3m：虹のしま模様の文字（ラメ・キラッ）
-function bonaMan(k){
-  const st=`stroke="url(#gmRb)" stroke-width=".9" paint-order="stroke"`;
-  return GEM_DEFS+`<text x="30" y="35" font-size="31" fill="url(#gm_band)" ${st} ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="url(#gm_band)" ${st} ${FONT}>萬</text>`
-   +lameDots([[20,18],[38,22],[27,28],[42,30],[18,50],[33,46],[24,60],[40,58],[30,66],[20,68]])+gemSpark(44,10);
-}
-const GEM_LAME=true; // ラメあり
-const SAPPHIRE=gemFive(["sap","sap","sap","sap","sap"],GEM_LAME);
-const BONA5P=gemFive(["band","band","band","band","band"],GEM_LAME,"gmRb"); // ボナ5p：しま模様の虹の宝石＋虹ふち
 function faceSVG(t){
   const key=t.k+(t.red?"r":t.gold?"g":t.pocchi?"p":"")+(t.fk?"f"+t.fk:"")+(t.rainbow?"rb":"")+(t.bona?"B":"")+(t.sapphire?"S":"")+(t.gummy?"G"+t.gummy:"");
   if(faceCache[key]) return faceCache[key];
   const k=t.k; let b="";
-  const over=t.red?CR:t.gold?"GOLD":t.fk?FKC[t.fk]:(t.rainbow||t.bona)?"RAINBOW":null; // ボナ牌は虹色
+  const over=t.red?CR:t.gold?"GOLD":t.fk?FKC[t.fk]:(t.rainbow||t.bona)?"RAINBOW":t.sapphire?"SAPH":null; // ボナ牌は虹色、サファ5pは青
   if(k<9){
     const GUM={y:"#d9a400",g:"#1f9a3c",p:"#7a3fc2"}; // グミ3m（黄・緑・紫）、ボナ3mは虹色
     const c1=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CK, c2=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CR;
-    b=t.bona?bonaMan(k):`<text x="30" y="35" font-size="31" fill="${c1}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${c2}" ${FONT}>萬</text>`; // ボナ3mは虹の宝石の文字
+    b=(t.bona?BONA_DEFS:"")+`<text x="30" y="35" font-size="31" fill="${c1}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${c2}" ${FONT}>萬</text>`;
   } else if(k<18){
     const n=k-8;
     if(n===1) b=`<circle cx="30" cy="40" r="22" fill="${CG}"/><circle cx="30" cy="40" r="17" fill="${IV}"/><circle cx="30" cy="40" r="13" fill="${CR}"/><circle cx="30" cy="40" r="8.5" fill="${IV}"/><circle cx="30" cy="40" r="5" fill="${CB}"/>`+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${(30+15*Math.cos(a)).toFixed(1)}" cy="${(40+15*Math.sin(a)).toFixed(1)}" r="1.6" fill="${IV}"/>`}).join("");
-    else if(t.sapphire) b=SAPPHIRE; // サファ5p：金ふちの深い青の宝石＋キラッ
-    else if(t.bona&&n===5) b=BONA5P; // ボナ5p：色ちがいの宝石
     else b=PIN[n].map(([x,y,r,c],i)=>pip(x,y,r,colOf(over,c,i))).join("");
   } else if(k<27){
     const n=k-17;
@@ -855,10 +824,9 @@ function faceSVG(t){
       out.push(`<path d="M29 63 L28 70.5 M28 70.5 L25.5 72 M28 70.5 L28.6 72.8 M33 63 L33.5 70.5 M33.5 70.5 L31.4 72.3 M33.5 70.5 L35.8 72" stroke="${CR}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`);
       b=out.join("");
     }
-    else if(t.bona&&n===5) b=bonaSou5(); // ボナ5s：虹の宝石の棒
     else b=SOU[n].map(([x,y,hh,c,r],i)=>stick(x,y,hh,colOf(over,c,i),r||0)).join("");
   } else if(k===31){
-    b=`<rect x="12" y="13" width="36" height="54" rx="3" fill="none" stroke="#3f74d6" stroke-width="3.2"/><rect x="17" y="18" width="26" height="44" rx="2" fill="none" stroke="#3f74d6" stroke-width="1.2" opacity=".6"/>`+(t.pocchi&&t.bona?GEM_DEFS+gem(30,40,8,"band",GEM_LAME,"gmRb"):t.pocchi?`<circle cx="30" cy="40" r="5.6" fill="url(#gem)"/><circle cx="30" cy="40" r="5.6" fill="none" stroke="#2a4f9e" stroke-width=".6" opacity=".7"/><ellipse cx="28.4" cy="38.2" rx="1.7" ry="1" fill="#fff" opacity=".5" transform="rotate(-25 28.4 38.2)"/>`:"");
+    b=`<rect x="12" y="13" width="36" height="54" rx="3" fill="none" stroke="#3f74d6" stroke-width="3.2"/><rect x="17" y="18" width="26" height="44" rx="2" fill="none" stroke="#3f74d6" stroke-width="1.2" opacity=".6"/>`+(t.pocchi&&t.bona?[[24,46,"#d8402c"],[36,46,"#2f62c8"],[30,35,"#e3b416"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}" stroke="#fff" stroke-width=".8"/>`).join(""):t.pocchi?`<circle cx="30" cy="40" r="5.6" fill="url(#gem)"/><circle cx="30" cy="40" r="5.6" fill="none" stroke="#2a4f9e" stroke-width=".6" opacity=".7"/><ellipse cx="28.4" cy="38.2" rx="1.7" ry="1" fill="#fff" opacity=".5" transform="rotate(-25 28.4 38.2)"/>`:"");
   } else if(k>=34){
     const col=["#c2456b","#1d7a4a","#e0701c","#3f74d6"][k-34];
     b=`<g fill="${col}">${[0,1,2,3,4].map(i=>{const a=i*Math.PI*2/5-Math.PI/2;return `<circle cx="${(13+5*Math.cos(a)).toFixed(1)}" cy="${(13+5*Math.sin(a)).toFixed(1)}" r="3.2"/>`}).join("")}</g><circle cx="13" cy="13" r="2" fill="${CO}"/><text x="32" y="60" font-size="36" fill="${col}" ${FONT}>${HON[k-27]}</text>`;
