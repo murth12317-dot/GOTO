@@ -32,5 +32,39 @@
     "cpu": true
    }
   ]
+ },
+ {
+  "id": "2081-1798021350513",
+  "at": "2026-12-23T10:30:13.795Z",
+  "room": "2081",
+  "rate": 100,
+  "rules": {
+   "hana": 50,
+   "shuba": false,
+   "wareme": false
+  },
+  "players": [
+   {
+    "name": "CPU 三号",
+    "rank": 2,
+    "score": 35000,
+    "chips": 48,
+    "cpu": true
+   },
+   {
+    "name": "シャロ",
+    "rank": 1,
+    "score": 52000,
+    "chips": 16,
+    "cpu": false
+   },
+   {
+    "name": "CPU 二号",
+    "rank": 3,
+    "score": 18000,
+    "chips": -64,
+    "cpu": true
+   }
+  ]
  }
 ]
