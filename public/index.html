@@ -730,6 +730,7 @@ html,body,.hand,.hand .t,button{touch-action:manipulation}
 <linearGradient id="sG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0d5530"/><stop offset=".45" stop-color="#3cb46a"/><stop offset=".6" stop-color="#2a9a55"/><stop offset="1" stop-color="#0d5530"/></linearGradient>
 <linearGradient id="sR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8a1a12"/><stop offset=".45" stop-color="#ee6a54"/><stop offset=".6" stop-color="#d4412e"/><stop offset="1" stop-color="#8a1a12"/></linearGradient>
 <linearGradient id="sO" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6e4a0c"/><stop offset=".42" stop-color="#f3d27a"/><stop offset=".62" stop-color="#c99a3a"/><stop offset="1" stop-color="#6e4a0c"/></linearGradient>
+<linearGradient id="bonaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8402c"/><stop offset=".25" stop-color="#e3b416"/><stop offset=".5" stop-color="#1f9a50"/><stop offset=".75" stop-color="#2f62c8"/><stop offset="1" stop-color="#7a4cc2"/></linearGradient> <!-- ボナ3mの虹色（ページ全体で1つだけ置く。牌ごとに置くと、隠れた牌の中の定義を見て透明になることがある） -->
 <radialGradient id="pS" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9cc8ff"/><stop offset=".5" stop-color="#2f6fe0"/><stop offset="1" stop-color="#0b2f86"/></radialGradient>
 <radialGradient id="pO" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#f6d77e"/><stop offset=".5" stop-color="#c99a3a"/><stop offset="1" stop-color="#7a5210"/></radialGradient>
 <radialGradient id="gem" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#8fb3f2"/><stop offset=".55" stop-color="#3f74d6"/><stop offset="1" stop-color="#2d58b2"/></radialGradient>
@@ -801,7 +802,6 @@ const SOU={
   9:[[15,14,22,CG],[30,14,22,CR],[45,14,22,CG],[15,40,22,CG],[30,40,22,CR],[45,40,22,CG],[15,66,22,CG],[30,66,22,CR],[45,66,22,CG]]
 };
 const faceCache={};
-const BONA_DEFS=`<defs><linearGradient id="bonaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8402c"/><stop offset=".25" stop-color="#e3b416"/><stop offset=".5" stop-color="#1f9a50"/><stop offset=".75" stop-color="#2f62c8"/><stop offset="1" stop-color="#7a4cc2"/></linearGradient></defs>`;
 function faceSVG(t){
   const key=t.k+(t.red?"r":t.gold?"g":t.pocchi?"p":"")+(t.fk?"f"+t.fk:"")+(t.rainbow?"rb":"")+(t.bona?"B":"")+(t.sapphire?"S":"")+(t.gummy?"G"+t.gummy:"");
   if(faceCache[key]) return faceCache[key];
@@ -810,7 +810,7 @@ function faceSVG(t){
   if(k<9){
     const GUM={y:"#d9a400",g:"#1f9a3c",p:"#7a3fc2"}; // グミ3m（黄・緑・紫）、ボナ3mは虹色
     const c1=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CK, c2=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CR;
-    b=(t.bona?BONA_DEFS:"")+`<text x="30" y="35" font-size="31" fill="${c1}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${c2}" ${FONT}>萬</text>`;
+    b=`<text x="30" y="35" font-size="31" fill="${c1}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${c2}" ${FONT}>萬</text>`;
   } else if(k<18){
     const n=k-8;
     if(n===1) b=`<circle cx="30" cy="40" r="22" fill="${CG}"/><circle cx="30" cy="40" r="17" fill="${IV}"/><circle cx="30" cy="40" r="13" fill="${CR}"/><circle cx="30" cy="40" r="8.5" fill="${IV}"/><circle cx="30" cy="40" r="5" fill="${CB}"/>`+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${(30+15*Math.cos(a)).toFixed(1)}" cy="${(40+15*Math.sin(a)).toFixed(1)}" r="1.6" fill="${IV}"/>`}).join("");
