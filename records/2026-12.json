@@ -134,5 +134,39 @@
     "cpu": true
    }
   ]
+ },
+ {
+  "id": "9581-1798022407539",
+  "at": "2026-12-23T10:43:25.368Z",
+  "room": "9581",
+  "rate": 100,
+  "rules": {
+   "hana": 4,
+   "shuba": false,
+   "wareme": false
+  },
+  "players": [
+   {
+    "name": "aa",
+    "rank": 1,
+    "score": 88000,
+    "chips": 33,
+    "cpu": false
+   },
+   {
+    "name": "CPU 一号",
+    "rank": 3,
+    "score": -13000,
+    "chips": -24,
+    "cpu": true
+   },
+   {
+    "name": "CPU 三号",
+    "rank": 2,
+    "score": 30000,
+    "chips": -9,
+    "cpu": true
+   }
+  ]
  }
 ]
