@@ -118,6 +118,18 @@ html,body{overflow:hidden}
 .t.sapph{background:linear-gradient(180deg,#eef5ff 0%,#dde9fb 70%,#c6d8f4 100%); /* サファ5p：牌全体を少し青め（金5sと同じように、ふちも色付き） */
   box-shadow:inset 0 0 0 calc(var(--w) * .035) rgba(47,111,224,.75), 0 calc(var(--w) * .09) 0 var(--edge), 0 calc(var(--w) * .09 + 1px) 0 var(--edge2), 0 calc(var(--w) * .12) calc(var(--w) * .18) rgba(0,0,0,.45)}
 .t.rv.sapph{box-shadow:inset 0 0 0 calc(var(--w) * .04) rgba(47,111,224,.75), 0 calc(var(--w) * .07) 0 var(--edge), 0 calc(var(--w) * .1) calc(var(--w) * .12) rgba(0,0,0,.35)}
+/* ボナ牌：ときどき白い光がサッと走る＋まわりが虹色に光る */
+.t.bona::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:2;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) no-repeat;background-size:300% 100%;
+  animation:bonaShine 2.4s ease-in-out infinite}
+@keyframes bonaShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+.t.bona{animation:bonaGlow 2s linear infinite}
+@keyframes bonaGlow{
+  0%,100%{box-shadow:0 0 calc(var(--w) * .2) calc(var(--w) * .05) #ff4d4d, 0 calc(var(--w) * .09) 0 var(--edge)}
+  25%{box-shadow:0 0 calc(var(--w) * .2) calc(var(--w) * .05) #ffd020, 0 calc(var(--w) * .09) 0 var(--edge)}
+  50%{box-shadow:0 0 calc(var(--w) * .2) calc(var(--w) * .05) #40d070, 0 calc(var(--w) * .09) 0 var(--edge)}
+  75%{box-shadow:0 0 calc(var(--w) * .2) calc(var(--w) * .05) #4090ff, 0 calc(var(--w) * .09) 0 var(--edge)}}
+@media (prefers-reduced-motion:reduce){.t.bona,.t.bona::before{animation:none}}
 
 /* ===== 手牌・操作 ===== */
 .acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:50px;align-items:center}
@@ -844,7 +856,7 @@ function faceSVG(t){
 }
 function tileHTML(t, cls=""){
   if(!t) return "";
-  return `<span class="t ${cls}${t.red?" red":""}${t.gold?" gold":""}${t.sapphire?" sapph":""}" data-id="${t.id}" data-k="${t.k}"${t.fk?` data-fk="${t.fk}"`:""} title="${tName(t)}${t.fk?"（"+HON[t.fk-27]+"の効果）":""}">${faceSVG(t)}</span>`;
+  return `<span class="t ${cls}${t.red?" red":""}${t.gold?" gold":""}${t.sapphire?" sapph":""}${t.bona?" bona":""}" data-id="${t.id}" data-k="${t.k}"${t.fk?` data-fk="${t.fk}"`:""} title="${tName(t)}${t.fk?"（"+HON[t.fk-27]+"の効果）":""}">${faceSVG(t)}</span>`;
 }
 function buildTiles(){
   let id=0; const a=[]; const add=(k,o={})=>a.push(Object.assign({id:id++,k},o));
