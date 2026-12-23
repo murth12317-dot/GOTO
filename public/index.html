@@ -682,6 +682,9 @@ html,body,.hand,.hand .t,button{touch-action:manipulation}
 .rrow b{color:var(--gold);width:4em;flex:none;white-space:nowrap;font-size:14px}
 .rrow .segw{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0} /* 華は4つあるので2列×2段 */
 .rrow .segw .seg{margin:0}
+.rrow .segw .seg:last-child:nth-child(odd){grid-column:1 / -1} /* 5つ目は横いっぱい */
+.rr.bonar b{color:#ff5fa2}
+.rnote{margin:-2px 0 0;font-size:12px;color:var(--muted)}
 .seg{flex:1 1 auto;white-space:nowrap;min-height:34px;padding:4px 6px;font-size:13px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.2);box-shadow:none;letter-spacing:0}
 .seg.on{background:linear-gradient(180deg,#f6d77e,#d9a845);color:#2a1d05;border-color:transparent}
 .seg[disabled]{opacity:1;filter:none;cursor:default}
@@ -725,7 +728,8 @@ const isYao = k => k>=27 || k%9===0 || k%9===8;
 const isHonor = k => k>=27;
 const suitOf = k => k<9?0:k<18?1:k<27?2:3;
 function nextKind(k){
-  if(k===0) return 8; if(k===8) return 0;
+  const bon=typeof H!=="undefined"&&H&&H.rules&&H.rules.hana===50;
+  if(k===0) return bon?2:8; if(k===2) return 8; if(k===8) return 0;
   if(k<27){ const b=Math.floor(k/9)*9; return b+((k-b+1)%9); }
   if(k<=30) return 27+((k-27+1)%4);
   return 31+((k-31+1)%3);
@@ -735,7 +739,7 @@ function kName(k){
   return HON[k-27];
 }
 function kShort(k){ return k<27 ? (k%9+1)+"mps"[Math.floor(k/9)] : HON[k-27]; }
-function tName(t){ return (t.red?"赤":t.gold?"金":t.pocchi?"ポッチ":t.rainbow?"虹":t.fk?HON[t.fk-27]+"の":"")+kName(t.k); }
+function tName(t){ return (t.bona?"ボナ":"")+(t.sapphire?"サファ":t.gummy?"グミ":"")+(t.red?"赤":t.gold?"金":t.pocchi?"ポッチ":t.rainbow?"虹":t.fk?HON[t.fk-27]+"の":"")+kName(t.k); }
 
 // 牌の絵（60×80）
 const CB="#2652a8", CG="#1d7a4a", CR="#c8372b", CK="#1b1a17", CO="#b8862f", IV="#fbf7ea";
@@ -778,13 +782,16 @@ const SOU={
   9:[[15,14,22,CG],[30,14,22,CR],[45,14,22,CG],[15,40,22,CG],[30,40,22,CR],[45,40,22,CG],[15,66,22,CG],[30,66,22,CR],[45,66,22,CG]]
 };
 const faceCache={};
+const BONA_DEFS=`<defs><linearGradient id="bonaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8402c"/><stop offset=".25" stop-color="#e3b416"/><stop offset=".5" stop-color="#1f9a50"/><stop offset=".75" stop-color="#2f62c8"/><stop offset="1" stop-color="#7a4cc2"/></linearGradient></defs>`;
 function faceSVG(t){
-  const key=t.k+(t.red?"r":t.gold?"g":t.pocchi?"p":"")+(t.fk?"f"+t.fk:"")+(t.rainbow?"rb":"");
+  const key=t.k+(t.red?"r":t.gold?"g":t.pocchi?"p":"")+(t.fk?"f"+t.fk:"")+(t.rainbow?"rb":"")+(t.bona?"B":"")+(t.sapphire?"S":"")+(t.gummy?"G"+t.gummy:"");
   if(faceCache[key]) return faceCache[key];
   const k=t.k; let b="";
-  const over=t.red?CR:t.gold?"GOLD":t.fk?FKC[t.fk]:t.rainbow?"RAINBOW":null;
+  const over=t.red?CR:t.gold?"GOLD":t.fk?FKC[t.fk]:(t.rainbow||t.bona)?"RAINBOW":t.sapphire?"#1677e8":null; // ボナ牌は虹色、サファ5pは青
   if(k<9){
-    b=`<text x="30" y="35" font-size="31" fill="${CK}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${CR}" ${FONT}>萬</text>`;
+    const GUM={y:"#d9a400",g:"#1f9a3c",p:"#7a3fc2"}; // グミ3m（黄・緑・紫）、ボナ3mは虹色
+    const c1=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CK, c2=t.bona?"url(#bonaG)":t.gummy?GUM[t.gummy]:CR;
+    b=(t.bona?BONA_DEFS:"")+`<text x="30" y="35" font-size="31" fill="${c1}" ${FONT}>${NUMS[k]}</text><text x="30" y="72" font-size="30" fill="${c2}" ${FONT}>萬</text>`;
   } else if(k<18){
     const n=k-8;
     if(n===1) b=`<circle cx="30" cy="40" r="22" fill="${CG}"/><circle cx="30" cy="40" r="17" fill="${IV}"/><circle cx="30" cy="40" r="13" fill="${CR}"/><circle cx="30" cy="40" r="8.5" fill="${IV}"/><circle cx="30" cy="40" r="5" fill="${CB}"/>`+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${(30+15*Math.cos(a)).toFixed(1)}" cy="${(40+15*Math.sin(a)).toFixed(1)}" r="1.6" fill="${IV}"/>`}).join("");
@@ -818,7 +825,7 @@ function faceSVG(t){
     }
     else b=SOU[n].map(([x,y,hh,c,r],i)=>stick(x,y,hh,colOf(over,c,i),r||0)).join("");
   } else if(k===31){
-    b=`<rect x="12" y="13" width="36" height="54" rx="3" fill="none" stroke="#3f74d6" stroke-width="3.2"/><rect x="17" y="18" width="26" height="44" rx="2" fill="none" stroke="#3f74d6" stroke-width="1.2" opacity=".6"/>`+(t.pocchi?`<circle cx="30" cy="40" r="5.6" fill="url(#gem)"/><circle cx="30" cy="40" r="5.6" fill="none" stroke="#2a4f9e" stroke-width=".6" opacity=".7"/><ellipse cx="28.4" cy="38.2" rx="1.7" ry="1" fill="#fff" opacity=".5" transform="rotate(-25 28.4 38.2)"/>`:"");
+    b=`<rect x="12" y="13" width="36" height="54" rx="3" fill="none" stroke="#3f74d6" stroke-width="3.2"/><rect x="17" y="18" width="26" height="44" rx="2" fill="none" stroke="#3f74d6" stroke-width="1.2" opacity=".6"/>`+(t.pocchi&&t.bona?[[24,46,"#d8402c"],[36,46,"#2f62c8"],[30,35,"#e3b416"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}" stroke="#fff" stroke-width=".8"/>`).join(""):t.pocchi?`<circle cx="30" cy="40" r="5.6" fill="url(#gem)"/><circle cx="30" cy="40" r="5.6" fill="none" stroke="#2a4f9e" stroke-width=".6" opacity=".7"/><ellipse cx="28.4" cy="38.2" rx="1.7" ry="1" fill="#fff" opacity=".5" transform="rotate(-25 28.4 38.2)"/>`:"");
   } else if(k>=34){
     const col=["#c2456b","#1d7a4a","#e0701c","#3f74d6"][k-34];
     b=`<g fill="${col}">${[0,1,2,3,4].map(i=>{const a=i*Math.PI*2/5-Math.PI/2;return `<circle cx="${(13+5*Math.cos(a)).toFixed(1)}" cy="${(13+5*Math.sin(a)).toFixed(1)}" r="3.2"/>`}).join("")}</g><circle cx="13" cy="13" r="2" fill="${CO}"/><text x="32" y="60" font-size="36" fill="${col}" ${FONT}>${HON[k-27]}</text>`;
@@ -828,6 +835,7 @@ function faceSVG(t){
   }
   // セブンスターの特別な7：左上に華の印（春・夏・秋・冬）
   if(t.fk){ const FC=FKC[t.fk]; b+=`<circle cx="48" cy="12" r="11.5" fill="${FC}" stroke="#fff" stroke-width="1.5"/><text x="48" y="17" font-size="14" fill="#fff" font-weight="900" text-anchor="middle" font-family="sans-serif">${HON[t.fk-27]}</text>`; }
+  if(t.bona) b+=`<circle cx="50" cy="10" r="8.5" fill="#ff3d8b" stroke="#fff" stroke-width="1.3"/><text x="50" y="14" font-size="10.5" fill="#fff" font-weight="900" text-anchor="middle" font-family="sans-serif">ボ</text>`; // スーパーボナンザのボナ牌
   return faceCache[key]=`<svg viewBox="0 0 60 80" aria-hidden="true">${b}</svg>`;
 }
 function tileHTML(t, cls=""){
@@ -1041,7 +1049,7 @@ function render(){
       <div class="box">
         <div class="rl">${wind}${V?V.kyoku:G.dealer+1}局</div>
         <div class="sub">${G.honba}本場　供託${G.kyotaku}${G.phase>=2?"　返り東":""}</div>
-        ${H.rules&&(H.rules.wareme||H.rules.hana!==4&&H.rules.hana)?`<div class="rtag">${[H.rules.hana===8?"華8":H.rules.hana===7?"セブンスター":H.rules.hana===78?"華8セブンスター":"",H.rules.wareme?"割れ目":""].filter(Boolean).join("・")}</div>`:""}
+        ${H.rules&&(H.rules.wareme||H.rules.hana!==4&&H.rules.hana)?`<div class="rtag">${[H.rules.hana===8?"華8":H.rules.hana===7?"セブンスター":H.rules.hana===78?"華8セブンスター":H.rules.hana===50?"スーパーボナンザ":"",H.rules.wareme?"割れ目":""].filter(Boolean).join("・")}</div>`:""}
         <div class="rest">残り ${H.live.length}</div>
       </div>
       ${seatLayer(2)}${seatLayer(1)}${seatLayer(0)}
@@ -1344,6 +1352,7 @@ function reasonsHTML(){
     const payers=[...new Set(got.map(c=>c.from))];
     const pre=R.wins.length>1?`<span class="rr"><b class="who3">${NAMES[x.s]}</b></span>`:"";
     rs+=pre;
+    { const bm=(x.chips||[]).find(l=>/^ボナンザ/.test(l[0])); if(bm) rs+=`<span class="rr bonar"><b>${bm[0]}</b>（祝儀はこの倍率をかけた枚数）</span>`; } // スーパーボナンザの倍率
     for(const r of reasons){
       const v=payers.map(f=>got.filter(c=>c.why===r&&c.from===f).reduce((a,c)=>a+c.n,0)).filter(n=>n>0);
       const same=v.length>1&&v.every(n=>n===v[0]);
@@ -1483,7 +1492,7 @@ function showResult(page=0){
       else {
         r.yaku.forEach(y=>item(y[0],`${y[1]}翻`));
         // ドラ＝ドラ表で決まるドラ＋赤金虹（1枚につき1）。秋は赤金虹の枚数を別の行に
-        const akN=(di.aka||0)+(di.gold||0)+(di.rainbow||0);
+        const akN=(di.aka||0)+(di.gold||0)+(di.rainbow||0)+(di.sap||0)+(di.bon5||0);
         if(di.dora+akN) item("ドラ",`${di.dora+akN}翻`);
         if(di.aki && akN) item("秋",`${akN}翻`);
         if(di.kitaDora) item("抜き北",`${di.kitaDora}翻`);
@@ -1850,9 +1859,9 @@ function rulesHTML(L){
   const r=L.rules||{hana:4,shuba:false,wareme:false};
   const seg=(key,opts)=>opts.map(([v,label,dis])=>`<button data-a="rule" data-k="${key}" data-v="${v}" class="seg${String(r[key])===String(v)?" on":""}" ${!L.isHost||dis?"disabled":""}>${label}</button>`).join("");
   return `<div class="rules">
-    <div class="rrow rhana"><b>華</b><div class="segw">${seg("hana",[[4,"4枚"],[8,"8枚"],[7,"セブンスター"],[78,"華8＋セブン"]])}</div></div>
-    <div class="rrow"><b>シュバ</b>${seg("shuba",[[false,"なし"],[true,"あり"]])}</div>
-    <div class="rrow"><b>割れ目</b>${seg("wareme",[[false,"なし"],[true,"あり"]])}</div>
+    <div class="rrow rhana"><b>華</b><div class="segw">${seg("hana",[[4,"4枚"],[8,"8枚"],[7,"セブンスター"],[78,"華8＋セブン"],[50,"ボナンザ"]])}</div></div>
+    <div class="rrow"><b>シュバ</b>${seg("shuba",[[false,"なし"],[true,"あり",r.hana===50]])}</div>
+    <div class="rrow"><b>割れ目</b>${seg("wareme",[[false,"なし"],[true,"あり",r.hana===50]])}</div>${r.hana===50?'<p class="rnote">スーパーボナンザはシュバ・割れ目なし</p>':""}
   </div>`;
 }
 let LOBBY=null;

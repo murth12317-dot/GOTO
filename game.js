@@ -9,6 +9,9 @@ function createGame(hooks){
   const RULES = Object.assign({ hana:4, shuba:false, wareme:false }, hooks.rules||{});
   // 華：4＝普通、8＝華8（各2枚）、7＝セブンスター、78＝華8セブンスター（華牌8枚＋華の7・虹の7。同じ華の効果は2枚分まで）
   const SEVEN = RULES.hana===7||RULES.hana===78, HANA8 = RULES.hana===8||RULES.hana===78;
+  // スーパーボナンザ（hana:50）：華4がベース。3萬を足し（1萬→3萬→9萬）、特殊牌（サファ5p・ボナ牌・グミ3m・ボナポッチ）を使う。シュバ・割れ目なし
+  const BON = RULES.hana===50;
+  if(BON){ RULES.shuba=false; RULES.wareme=false; }
   const isCPU = s => hooks.isCPU(s);
   const SE = hooks.SE;
   const render = () => hooks.update && hooks.update();
@@ -21,13 +24,13 @@ function createGame(hooks){
 
 const NUMS = "一二三四五六七八九";
 const HON = ["東","南","西","北","白","發","中","春","夏","秋","冬"];
-const ALLK = [0,8]; for(let i=9;i<=33;i++) ALLK.push(i);
+const ALLK = BON?[0,2,8]:[0,8]; for(let i=9;i<=33;i++) ALLK.push(i);
 const YAO = [0,8,9,17,18,26,27,28,29,30,31,32,33];
 const isYao = k => k>=27 || k%9===0 || k%9===8;
 const isHonor = k => k>=27;
 const suitOf = k => k<9?0:k<18?1:k<27?2:3;
 function nextKind(k){
-  if(k===0) return 8; if(k===8) return 0;
+  if(k===0) return BON?2:8; if(k===2) return 8; if(k===8) return 0; // ボナンザは 1萬→3萬→9萬
   if(k<27){ const b=Math.floor(k/9)*9; return b+((k-b+1)%9); }
   if(k<=30) return 27+((k-27+1)%4);
   return 31+((k-31+1)%3);
@@ -36,11 +39,15 @@ function kName(k){
   if(k<9) return NUMS[k]+"萬"; if(k<18) return NUMS[k-9]+"筒"; if(k<27) return NUMS[k-18]+"索";
   return HON[k-27];
 }
-function tName(t){ return (t.red?"赤":t.gold?"金":t.pocchi?"ポッチ":t.rainbow?"虹":t.fk?HON[t.fk-27]+"の":"")+kName(t.k); }
+function tName(t){ return (t.bona?"ボナ":"")+(t.sapphire?"サファ":t.gummy?"グミ":"")+(t.red?"赤":t.gold?"金":t.pocchi?"ポッチ":t.rainbow?"虹":t.fk?HON[t.fk-27]+"の":"")+kName(t.k); }
 function buildTiles(){
   let id=0; const a=[]; const add=(k,o={})=>a.push(Object.assign({id:id++,k},o));
   for(const k of ALLK){
-    if(k===13||k===22){ add(k,{red:true}); add(k,{gold:true}); add(k); add(k); }
+    if(BON&&k===2){ add(k,{gummy:"y"}); add(k,{gummy:"g"}); add(k,{gummy:"p"}); add(k,{bona:true}); } // 3萬：グミ（黄・緑・紫）3枚＋ボナ1枚
+    else if(BON&&k===13){ add(k); add(k); add(k,{sapphire:true}); add(k,{bona:true}); } // 5筒：黒2・サファ1・ボナ1
+    else if(BON&&k===22){ add(k); add(k); add(k,{gold:true}); add(k,{bona:true}); } // 5索：黒2・金1・ボナ1
+    else if(BON&&k===31){ add(k); add(k); add(k,{pocchi:true}); add(k,{pocchi:true,bona:true}); } // 白：普通2・ポッチ1・ボナポッチ1
+    else if(k===13||k===22){ add(k,{red:true}); add(k,{gold:true}); add(k); add(k); }
     else if(k===31){ add(k,{pocchi:true}); add(k); add(k); add(k); }
     else if(SEVEN&&(k===15||k===24)){ add(k); add(k); add(k); add(k,{rainbow:true}); add(k,{fk:k===15?34:35}); add(k,{fk:k===15?37:36}); } // セブンスター：7p・7sは黒3・虹1・華2（7p＝春・冬、7s＝夏・秋）
     else for(let j=0;j<4;j++) add(k);
@@ -63,7 +70,7 @@ function shantenNormal(c0, m){
     if(c[i]>=3 && me<m){ c[i]-=3; rec(i,me+1,ta,pr); c[i]+=3; }
     if(i<27 && i%9<=6 && c[i+1] && c[i+2] && me<m){ c[i]--;c[i+1]--;c[i+2]--; rec(i,me+1,ta,pr); c[i]++;c[i+1]++;c[i+2]++; }
     if(c[i]>=2){ if(!pr){ c[i]-=2; rec(i,me,ta,1); c[i]+=2; } if(me+ta<m){ c[i]-=2; rec(i,me,ta+1,pr); c[i]+=2; } }
-    if(i<27 && me+ta<m){
+    if(i>=9 && i<27 && me+ta<m){ // 萬子（1萬・3萬・9萬）は順子にならないので搭子にしない
       if(i%9<=7 && c[i+1]){ c[i]--;c[i+1]--; rec(i,me,ta+1,pr); c[i]++;c[i+1]++; }
       if(i%9<=6 && c[i+2]){ c[i]--;c[i+2]--; rec(i,me,ta+1,pr); c[i]++;c[i+2]++; }
     }
@@ -171,7 +178,7 @@ function evaluate(seat, conc, winK, ctx, shapeOnly){
       if(closed){ const m={}; chis.forEach(s=>m[s.k]=(m[s.k]||0)+1); const n=Object.values(m).reduce((a,v)=>a+Math.floor(v/2),0);
         if(n===2) yk.push(["二盃口",3]); else if(n===1) yk.push(["一盃口",1]); }
       for(const b of [9,18]) if([b,b+3,b+6].every(x=>chis.some(s=>s.k===x))) yk.push(["一気通貫",closed?2:1]);
-      for(const n of [0,8]) if([n,9+n,18+n].every(x=>pons.some(s=>s.k===x))) yk.push(["三色同刻",2]);
+      for(const n of [0,2,8]) if([n,9+n,18+n].every(x=>pons.some(s=>s.k===x))) yk.push(["三色同刻",2]);
       if(pons.length===4) yk.push(["対々和",2]);
       // 三連刻（同じ色の数牌で3つ続いた刻子）2翻、四連刻（4つ続く）役満。鳴いても食い下がりなし
       { const pk=new Set(pons.filter(s=>s.k<27).map(s=>s.k)); let run=0;
@@ -232,7 +239,7 @@ function newGame(){
 function log(s){ G.log.unshift(s); if(G.log.length>60) G.log.pop(); }
 var startHand=function(){
   const all=shuffle(buildTiles());
-  const dead={kan:all.splice(-4),kita:all.splice(-4),hana:all.splice(-(RULES.hana===4?4:RULES.hana===78?12:8)),dora:all.splice(-2),ura:all.splice(-2)};
+  const dead={kan:all.splice(-4),kita:all.splice(-4),hana:all.splice(-(RULES.hana===4||BON?4:RULES.hana===78?12:8)),dora:all.splice(-2),ura:all.splice(-2)};
   H={id:++handSeq,live:all,dead,p:[0,1,2].map(()=>({hand:[],melds:[],river:[],kita:[],hana:[],riichi:false,shuba:false,dbl:false,ippatsu:false,tempF:false,riichiF:false,calledFrom:false})),
      turn:G.dealer,noCalls:true,noNaki:[false,false,false],kanDora:[],kanUra:[],state:"idle",drawn:null,tobiPaid:[0,0,0],sel:null,prompt:null};
   H.startScores=G.scores.slice(); H.startChips=G.chips.slice(); H.label=roundLabel();
@@ -386,7 +393,8 @@ function umaIf(s,after,childWon){
   const ends=after.some(x=>x<=0) || (max>40000 && (G.phase>=1 || (childWon && G.dealer===2)));
   if(!ends) return 0;
   const order=[0,1,2].sort((a,b)=>after[b]-after[a] || a-b), [a,b,c]=order; let n=0;
-  if(s===a) n+=15; if(after[b]>40000){ if(s===b) n+=5; if(s===c) n-=20; } else if(s===c) n-=15;
+  if(BON){ if(after[b]>40000){ if(s===a) n+=25; if(s===c) n-=25; } else { if(s===a) n+=30; if(s===b) n-=5; if(s===c) n-=25; } }
+  else { if(s===a) n+=15; if(after[b]>40000){ if(s===b) n+=5; if(s===c) n-=20; } else if(s===c) n-=15; }
   for(const o of [0,1,2]) if(after[o]>80000){ const m=3+Math.floor((after[o]-80001)/10000); n+= o===s ? 2*m : -m; }
   return n;
 }
@@ -638,14 +646,15 @@ function doraInfo(s, conc){
   const akiN=fl.all.filter(k=>k===36).length, aki=akiN>0;
   let dora=0; for(const t of tiles) for(const k of dk) if(t.k===k&&!t.virtualSkip) dora++;
   const aka=tiles.filter(t=>t.red).length, gold=tiles.filter(t=>t.gold).length, rainbow=tiles.filter(t=>t.rainbow).length;
-  const akaDora=(aka+gold+rainbow)*(aki?2:1); // 虹の7も赤5と同じくドラ1つ（秋で2倍）
+  const sap=tiles.filter(t=>t.sapphire).length, bon5=tiles.filter(t=>t.bona&&(t.k===13||t.k===22)).length; // ボナンザ：サファ5p・ボナ5p・ボナ5sも赤5と同じくドラ1つ（グミ3m・ボナ3mはドラではない）
+  const akaDora=(aka+gold+rainbow+sap+bon5)*(aki?2:1); // 虹の7も赤5と同じくドラ1つ（秋で2倍）
   const kn=P.kita.length;
   const aki2=akiN>=2; // 秋秋
   const kitaDora=kn+(kn===4?4:0)+kn*dk.filter(k=>k===30).length; // 北1枚1つ、4枚そろえば＋4
   const akiF=aki2?fl.all.length:0; // 秋秋：華牌の数（抜いた華牌・華の7、手牌の華の7、ドラ表示・裏ドラ表示の華牌）がドラ
   let ura=0; for(const t of tiles) for(const k of uk) if(t.k===k) ura++;
   if(kn<4) ura+=kn*uk.filter(k=>k===30).length;
-  return {dora,aka,gold,rainbow,akaDora,kitaDora,kn,ura,total:dora+akaDora+kitaDora+ura+akiF,aki,aki2,akiF};
+  return {dora,aka,gold,rainbow,sap,bon5,akaDora,kitaDora,kn,ura,total:dora+akaDora+kitaDora+ura+akiF,aki,aki2,akiF};
 }
 function flowersFor(s,conc){
   const P=H.p[s];
@@ -731,11 +740,19 @@ function settleRon(d,t,list){
 function winChips(s,w,fp,tsumo,d,dry){
   const P=H.p[s], r=w.res, di=fp.di, closed=isClosed(P); const others=[0,1,2].filter(o=>o!==s);
   const lines=[]; let got=0;
-  const give=(o,n,why)=>{ if(dry){ if(n>0&&o!==s) got+=n*chipMult(o,s,why); } else payChips(o,s,n,why); };
+  // ボナンザの倍率：和了形のボナ牌（ポッチとして使ったボナポッチも）＋ドラ表示（カンドラ・リーチなら裏ドラも）のボナ牌の数。1枚なら等倍、2枚で2倍…（和了のときの祝儀だけ）
+  const pTile=w.pocchi?H.drawn:null;
+  const bonaN=!BON?0:w.conc.concat(...P.melds.map(m=>m.tiles)).filter(t=>t.bona).length+(pTile&&pTile.bona?1:0)
+    +H.dead.dora.concat(H.kanDora).filter(t=>t.bona).length+(P.riichi?H.dead.ura.concat(H.kanUra).filter(t=>t.bona).length:0);
+  const BM=Math.max(1,bonaN); if(BM>1) lines.push([`ボナンザ ×${BM}`,0,"倍率"]);
+  const give=(o,n,why)=>{ n*=BM; if(dry){ if(n>0&&o!==s) got+=n*chipMult(o,s,why); } else payChips(o,s,n,why); };
   const pay=(n,why,both)=>{ if(n<=0) return; lines.push([why,n,both||tsumo?"2人から":"放銃者から"]); if(both||tsumo) others.forEach(o=>give(o,n,why)); else give(d,n,why); };
-  const dice=(why)=>{ if(dry){ lines.push([why+"（サイコロ）",0,"2人から"]); return; } const x=rollDice(); R.dice.push({s,why,...x}); lines.push([why+"（サイコロ）",x.total,"2人から"]); others.forEach(o=>payChips(o,s,x.total,why+" サイコロ")); };
+  const dice=(why)=>{ if(dry){ lines.push([why+"（サイコロ）",0,"2人から"]); return; } const x=rollDice(); R.dice.push({s,why,...x}); lines.push([why+"（サイコロ）",x.total,"2人から"]); others.forEach(o=>payChips(o,s,x.total*BM,why+" サイコロ")); };
   const pocchiIppatsu=w.pocchi&&tsumo&&P.ippatsu;
-  pay(di.aka,"赤5"); pay(di.gold*2,"金5"); pay((di.rainbow||0)*3,"虹7"); pay(di.kn,"抜き北"); pay(di.ura,"裏ドラ");
+  pay(di.aka,"赤5"); pay(di.gold*2,"金5");
+  if(BON){ const ts=w.conc.concat(...P.melds.map(m=>m.tiles)), n=f=>ts.filter(f).length;
+    pay(n(t=>t.sapphire)*3,"サファ5p"); pay(n(t=>t.bona&&t.k===13)*3,"ボナ5p"); pay(n(t=>t.bona&&t.k===22)*3,"ボナ5s");
+    pay(n(t=>t.gummy)*1,"グミ3m"); pay(n(t=>t.bona&&t.k===2)*3,"ボナ3m"); pay(n(t=>t.bona&&t.pocchi)*3,"ボナポッチ"); } // 手牌で使ったボナポッチ pay((di.rainbow||0)*3,"虹7"); pay(di.kn,"抜き北"); pay(di.ura,"裏ドラ");
   if(P.ippatsu&&P.riichi&&!pocchiIppatsu) pay(1,"一発");
   if(r.ymN>0){ const pao=paoOf(s,w);
     if(pao!=null){ lines.push(["役満（包）",10,"包から"]); give(pao,10,"役満（包）"); if(r.ymN>1) pay(tsumo?5*(r.ymN-1):10*(r.ymN-1),"役満"); }
@@ -749,7 +766,7 @@ function winChips(s,w,fp,tsumo,d,dry){
   if(SEVEN && tiles.filter(t=>t.fk||t.rainbow).length>=4) dice("セブンスター"); // 華の7・虹の7（6枚）のうち4枚以上を手牌で使って和了
   const mine=P.hana.map(fkOf).concat(tiles.filter(t=>t.fk).map(t=>t.fk)); // 抜いた華＋和了形（手牌・鳴き）で使った華の7（相手が抜いた華の7をロンしたら、その牌も和了形に入る）
   const sets=Math.min(...[34,35,36,37].map(k=>mine.filter(f=>f===k).length));
-  for(let i=0;i<sets;i++) dice(RULES.hana===4?"華牌4枚":"春夏秋冬");
+  for(let i=0;i<sets;i++) dice(RULES.hana===4||BON?"華牌4枚":"春夏秋冬");
   // 春（和了時）：1枚目の春は表示牌の華牌×1枚を追加、2枚目の春（自分の2枚目か表示牌の春）は全部の華牌×1枚（華4・華8共通）
   {
     const atWin=fp.fl.ind.concat(fp.fl.ura,fp.fl.hand), indF=atWin.length, ownS=P.hana.filter(t=>fkOf(t)===34).length;
@@ -763,7 +780,7 @@ function winChips(s,w,fp,tsumo,d,dry){
       pay(allF,sHand&&!sInd?"手牌の春":sHand&&sInd?"表示牌・手牌の春":"表示牌の春",true); }
     if(springs>=2) pay(allF,"2枚目の春",true);
   }
-  if(w.pocchi){ if(pocchiIppatsu){ pay(4,"白ポッチ一発",true); dice("白ポッチ一発"); } else pay(1,"白ポッチ",true); }
+  if(w.pocchi){ if(pocchiIppatsu){ pay(4,pTile&&pTile.bona?"ボナポッチ一発":"白ポッチ一発",true); dice("白ポッチ一発"); } else if(pTile&&pTile.bona) pay(3,"ボナポッチ",true); else pay(1,"白ポッチ",true); }
   if(dry) return {lines,got};
   R.lastAlice=null; // アリス・チューリップは和了した人ごとに持つ（ダブロンで混ざらないように）
   if(fp.fl.all.includes(37)){ // 冬：アリス（冬2枚ならチューリップ）
@@ -852,7 +869,8 @@ function endGame(){
   const order=[0,1,2].sort((a,b)=>G.scores[b]-G.scores[a] || a-b);
   if(G.kyotaku){ G.scores[order[0]]+=1000*G.kyotaku; R.pts.push({from:-1,to:order[0],n:1000*G.kyotaku,why:"供託"}); G.kyotaku=0; }
   const [a,b,c]=order;
-  if(G.scores[b]>40000){ payChips(c,a,15,"ウマ"); payChips(c,b,5,"ウマ"); }
+  if(BON){ payChips(c,a,25,"ウマ"); if(!(G.scores[b]>40000)) payChips(b,a,5,"ウマ"); } // ボナンザ：首なし +30/-5/-25、首あり（2着が4万点超え）+25/0/-25
+  else if(G.scores[b]>40000){ payChips(c,a,15,"ウマ"); payChips(c,b,5,"ウマ"); }
   else payChips(c,a,15,"ウマ");
   for(const s of [0,1,2]) if(G.scores[s]>80000){ const n=3+Math.floor((G.scores[s]-80001)/10000); for(const o of [0,1,2]) if(o!==s) payChips(o,s,n,"8万点超え"); }
   G.hist.push({label:"終局",desc:"ウマ・ボーナス・供託",dp:G.scores.map((v,i)=>v-s0[i]),dc:G.chips.map((v,i)=>v-c0[i]),sc:G.scores.slice(),ch:G.chips.slice(),final:true});

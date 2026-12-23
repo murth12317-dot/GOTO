@@ -42,7 +42,7 @@ a{color:var(--gold)}
 <p class="sub">このゲームのルールと遊び方です。上のボタンで読みたい所へ飛べます。</p>
 
 <nav class="toc">
-  <a href="#start">はじめかた</a><a href="#tiles">牌</a><a href="#flow">対局の流れ</a><a href="#ops">操作</a><a href="#score">点数</a><a href="#yaku">役</a><a href="#chips">祝儀</a><a href="#hana">華牌</a><a href="#rules">ルールの選択</a><a href="#seven">セブンスター</a><a href="#hana8">華8</a><a href="#h8seven">華8＋セブン</a><a href="#shuba">シュバ</a><a href="#wareme">割れ目</a><a href="#end">終局・成績</a>
+  <a href="#start">はじめかた</a><a href="#tiles">牌</a><a href="#flow">対局の流れ</a><a href="#ops">操作</a><a href="#score">点数</a><a href="#yaku">役</a><a href="#chips">祝儀</a><a href="#hana">華牌</a><a href="#rules">ルールの選択</a><a href="#seven">セブンスター</a><a href="#hana8">華8</a><a href="#h8seven">華8＋セブン</a><a href="#bonanza">ボナンザ</a><a href="#shuba">シュバ</a><a href="#wareme">割れ目</a><a href="#end">終局・成績</a>
 </nav>
 
 <section id="start">
@@ -173,7 +173,7 @@ a{color:var(--gold)}
 <h2>ルームで選べるルール</h2>
 <table>
 <tr><th>項目</th><th>選択</th></tr>
-<tr><td>華</td><td>4枚（普通）／8枚（<a href="#hana8">華8</a>）／<a href="#seven">セブンスター</a>／<a href="#h8seven">華8＋セブン</a></td></tr>
+<tr><td>華</td><td>4枚（普通）／8枚（<a href="#hana8">華8</a>）／<a href="#seven">セブンスター</a>／<a href="#h8seven">華8＋セブン</a>／<a href="#bonanza">スーパーボナンザ</a></td></tr>
 <tr><td>シュバ</td><td>なし／あり（→<a href="#shuba">シュバ</a>）</td></tr>
 <tr><td>割れ目</td><td>なし／あり（→<a href="#wareme">割れ目</a>）</td></tr>
 <tr><td>倍率</td><td>祝儀×倍率を成績表に記録（はじめは100）</td></tr>
@@ -216,6 +216,39 @@ a{color:var(--gold)}
 <li>3枚目も<b>華牌の枚数としては数えます</b>（秋秋のドラ、春の祝儀、アリス・チューリップで華牌をめくったときの枚数）</li>
 <li>春夏秋冬が1そろいごとにサイコロ（最大<b>3回</b>）</li>
 <li>そのほか（華の7は長押しで抜く、同じ7は4枚までしか和了に使えない、華の7・虹の7を4枚以上使った和了でサイコロ、虹の7は祝儀3枚）はセブンスターと同じ</li>
+</ul>
+</section>
+<section id="bonanza">
+<h2>スーパーボナンザ</h2>
+<ul>
+<li>華4（四花四北）がベース。<b>シュバ・割れ目はなし</b></li>
+<li>萬子に<b>3萬</b>が入ります（1萬・3萬・9萬）。萬子がドラ表示のときのドラは <b>1萬→3萬→9萬→1萬</b></li>
+<li>特殊牌：
+  <ul>
+  <li>5筒（4枚）：普通2・<b>サファ5p</b>（青）・<b>ボナ5p</b></li>
+  <li>5索（4枚）：普通2・<b>金5s</b>・<b>ボナ5s</b></li>
+  <li>3萬（4枚）：<b>グミ3m</b>（黄・緑・紫）3・<b>ボナ3m</b></li>
+  <li>白（4枚）：普通2・<b>ポッチ</b>・<b>ボナポッチ</b></li>
+  <li>ボナ牌は虹色で、右上にピンクの「ボ」が付きます</li>
+  </ul></li>
+</ul>
+<table>
+<tr><th>牌</th><th>効果</th><th class="n">祝儀</th></tr>
+<tr><td>サファ5p</td><td>ドラ1つ（秋で2倍）</td><td class="n">3枚</td></tr>
+<tr><td>ボナ5p</td><td>ドラ1つ（秋で2倍）＋ボナ</td><td class="n">3枚</td></tr>
+<tr><td>金5s</td><td>ドラ1つ（秋で2倍）</td><td class="n">2枚</td></tr>
+<tr><td>ボナ5s</td><td>ドラ1つ（秋で2倍）＋ボナ</td><td class="n">3枚</td></tr>
+<tr><td>グミ3m</td><td>ドラではない</td><td class="n">1枚</td></tr>
+<tr><td>ボナ3m</td><td>ドラではない＋ボナ</td><td class="n">3枚</td></tr>
+<tr><td>ポッチ</td><td>リーチ後オールマイティ</td><td class="n">1枚</td></tr>
+<tr><td>ボナポッチ</td><td>リーチ後オールマイティ。リーチ後ツモでも手牌での使用でも＋ボナ</td><td class="n">3枚</td></tr>
+</table>
+<ul>
+<li><b>ボナの倍率</b>：和了したとき、ボナ牌の数で祝儀が倍になります。<b>1枚なら等倍、2枚で2倍、3枚で3倍…</b></li>
+<li>数えるのは、和了形のボナ牌（ボナポッチを含む）と、<b>ドラ表示・カンドラ表示</b>（リーチして和了したなら<b>裏ドラ表示</b>も）にめくれたボナ牌です。表示牌のボナ牌は、和了した人のボナとして数えます</li>
+<li>倍になるのは<b>和了のときの祝儀だけ</b>（サイコロ・アリス・和了時の春なども含む）。点数、春を抜いたときの祝儀、トビ賞、ウマは倍になりません</li>
+<li>秋の2倍はドラ（翻）が2倍になるだけで、祝儀の枚数は変わりません</li>
+<li><b>ウマ</b>：2着が4万点を超えていなければ（首なし）<b>+30／−5／−25</b>、超えていれば（首あり）<b>+25／0／−25</b></li>
 </ul>
 </section>
 <section id="shuba">

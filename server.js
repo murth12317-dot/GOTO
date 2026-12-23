@@ -444,7 +444,8 @@ io.on("connection", socket => {
     if (!room || room.phase !== "lobby" || !v) return;
     if (room.seats[seatNow()].token !== room.hostToken) return err("ルールを変えられるのはルームを作った人です");
     const cur = room.rules || { hana: 4, shuba: false, wareme: false };
-    room.rules = { hana: [4, 7, 8, 78].includes(v.hana) ? v.hana : 4, shuba: !!v.shuba, wareme: !!v.wareme };
+    const hana = [4, 7, 8, 78, 50].includes(v.hana) ? v.hana : 4;
+    room.rules = { hana, shuba: hana !== 50 && !!v.shuba, wareme: hana !== 50 && !!v.wareme }; // スーパーボナンザ（50）はシュバ・割れ目なし
     broadcastLobby(room);
   });
 
