@@ -765,7 +765,8 @@ function winChips(s,w,fp,tsumo,d,dry){
   pay(di.aka,"赤5"); pay(di.gold*2,"金5");
   if(BON){ const ts=w.conc.concat(...P.melds.map(m=>m.tiles),P.kita), n=f=>ts.filter(f).length; // 抜いた3萬も数える
     pay(n(t=>t.sapphire)*3,"サファ5p"); pay(n(t=>t.bona&&t.k===13)*3,"ボナ5p"); pay(n(t=>t.bona&&t.k===22)*3,"ボナ5s");
-    pay(P.kita.filter(t=>t.k===30).length,"北"); pay(n(t=>t.gummy)*1,"グミ3m"); /* 抜き北は1枚につき祝儀1枚（ボナンザ） */ pay(n(t=>t.bona&&t.k===2)*3,"ボナ3m"); pay(n(t=>t.bona&&t.pocchi)*3,"ボナポッチ"); } // 手牌で使ったボナポッチ pay((di.rainbow||0)*3,"虹7"); pay(di.kn,"抜き北"); pay(di.ura,"裏ドラ");
+    pay(n(t=>t.gummy)*1,"グミ3m"); pay(n(t=>t.bona&&t.k===2)*3,"ボナ3m"); pay(n(t=>t.bona&&t.pocchi)*3,"ボナポッチ"); } // 手牌で使ったボナポッチ
+  pay((di.rainbow||0)*3,"虹7"); pay(di.kn,"抜き北"); pay(di.ura,"裏ドラ");
   if(P.ippatsu&&P.riichi&&!pocchiIppatsu) pay(1,"一発");
   if(r.ymN>0){ const pao=paoOf(s,w);
     if(pao!=null){ lines.push(["役満（包）",10,"包から"]); give(pao,10,"役満（包）"); if(r.ymN>1) pay(tsumo?5*(r.ymN-1):10*(r.ymN-1),"役満"); }
